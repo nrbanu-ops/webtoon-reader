@@ -111,3 +111,4 @@ h2, h3, h4 { margin:12px 0 6px; }
 .cm p { margin:4px 0 0; white-space:pre-wrap; overflow-wrap:anywhere; }
 .cm-msg { color:#9aa0aa; text-align:center; padding:10px; }
 .comments .btn { background:#252932; color:#fff; margin:8px auto; display:flex; }
+[hidden] { display:none !important; }
