@@ -18,6 +18,7 @@ Her `main` push'unda GitHub Actions APK'yı derler ve `latest` release'ine yükl
 - **Tür filtresi**: çoklu seçim (Romance, Fantasy, Action, Comedy, Drama, Isekai, BL…); her kaynağın etiketleri ortak listeye eşlenir (kalıcı).
 - **Kütüphane**: ekle/çıkar, "yeni bölüm" rozeti (açılışta ve yenilemede kontrol), son okunan bölüm, tek dokunuşla devam.
 - **Okuyucu**: dikey webtoon kaydırma (boşluksuz, tembel yükleme), önceki/sonraki bölüm, bölüm + kaydırma konumu otomatik kaydı, okunan bölümler işaretli.
+- **Okur yorumları** (salt okunur): bölüm sonunda katlanabilir "Yorumlar" bölümü. Şimdilik yalnızca MGRead destekliyor (site REST ucu); yorum ucu olmayan kaynaklarda bölüm gizlenir. Kaynak dosyasına `comments(chapterId, seriesId, cursor)` eklemek yeterli.
 - Geçmiş, karanlık/aydınlık tema, arayüz TR/DE/EN, veriler `localStorage`'da.
 
 ## Nasıl çalışır (proxy mantığı)
@@ -35,7 +36,7 @@ npm run test:sources   # ayrıştırıcıları gerçek sitelere karşı Node'da 
 npm run build && npx cap sync android   # android/ projesini günceller
 ```
 
-APK'yı yerelde derlemek için JDK 17 + Android SDK gerekir (`cd android && ./gradlew assembleRelease`); normalde CI yapar.
+APK'yı yerelde derlemek için JDK 21 + Android SDK gerekir (`cd android && ./gradlew assembleRelease`; Capacitor 7 için JDK 21); normalde CI yapar.
 
 ## Yeni kaynak ekleme
 
