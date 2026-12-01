@@ -1,0 +1,74 @@
+name: APK derle
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - uses: android-actions/setup-android@v3
+
+      - name: Bağımlılıkları kur
+        run: npm ci
+
+      - name: Web uygulamasını derle
+        run: npm run build
+
+      - name: Kaynak ayrıştırıcı testleri (canlı siteler, bilgi amaçlı)
+        continue-on-error: true
+        run: npm run test:sources
+
+      - name: Capacitor senkronu
+        run: npx cap sync android
+
+      - name: Sürüm numarasını ayarla
+        run: |
+          sed -i "s/versionCode 1/versionCode ${{ github.run_number }}/; s/versionName \"1.0\"/versionName \"1.0.${{ github.run_number }}\"/" android/app/build.gradle
+
+      - name: APK derle (imzalı release)
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleRelease --no-daemon --stacktrace
+
+      - name: APK'yı adlandır
+        run: |
+          mkdir -p out
+          cp android/app/build/outputs/apk/release/app-release.apk out/webtoon-okuyucu.apk
+          ls -la out
+          unzip -t out/webtoon-okuyucu.apk | tail -1
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: webtoon-okuyucu-apk
+          path: out/webtoon-okuyucu.apk
+
+      - name: Release'e yükle (latest)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          NOTES="Otomatik derleme #${{ github.run_number }} — commit ${GITHUB_SHA::7}. APK'yı indirip kur (bilinmeyen kaynaklara izin ver)."
+          if gh release view latest >/dev/null 2>&1; then
+            gh release upload latest out/webtoon-okuyucu.apk --clobber
+            gh release edit latest --notes "$NOTES" --target "$GITHUB_SHA"
+          else
+            gh release create latest out/webtoon-okuyucu.apk --title "Webtoon Okuyucu (son sürüm)" --notes "$NOTES" --target "$GITHUB_SHA"
+          fi

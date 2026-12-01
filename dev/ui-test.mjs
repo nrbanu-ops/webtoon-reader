@@ -1,0 +1,32 @@
+import { createRequire } from 'node:module'; const { chromium } = createRequire(import.meta.url)('playwright');
+const b = await chromium.launch({ args: ['--no-sandbox'] });
+const ctx = await b.newContext({ viewport: { width: 412, height: 860 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true });
+const p = await ctx.newPage();
+p.on('console', (m) => { if (['error', 'warning'].includes(m.type())) console.log('console', m.type(), m.text().slice(0, 200)); });
+p.on('pageerror', (e) => console.log('pageerror', e.message));
+const shot = (n) => p.screenshot({ path: `/tmp/shots/${n}.png` });
+await p.goto('http://localhost:4173/');
+await p.waitForSelector('.card', { timeout: 60000 });
+await p.waitForTimeout(4000);
+await shot('1-discover');
+console.log('cards', await p.locator('.card').count());
+// filtre sayfası
+await p.click('.topbar .iconbtn'); await p.waitForTimeout(300); await shot('2-filters');
+await p.click('.sheet .chip:has-text("Romantik")'); await p.click('.sheet-head .btn');
+await p.waitForSelector('.card', { timeout: 60000 }); await p.waitForTimeout(3000); await shot('3-romance');
+console.log('cards romance', await p.locator('.card').count());
+// mgread kaynak seç, serinin ayrıntı + okuyucu
+await p.click('.sheet-wrap .btn').catch(() => {});
+await p.selectOption('.sel', 'mgread'); await p.waitForTimeout(4000);
+await shot('4-mgread');
+await p.locator('.card').first().click(); await p.waitForSelector('.chlist .ch', { timeout: 60000 }); await shot('5-detail');
+await p.click('.actions .btn:has-text("Kütüphaneye")');
+await p.locator('.ch').nth(3).click(); await p.waitForSelector('.pg img', { timeout: 60000 }); await p.waitForTimeout(3000); await shot('6-reader');
+await p.evaluate(() => { document.querySelector('.reader').scrollTop = 4000; }); await p.waitForTimeout(3500); await shot('7-reader-scrolled');
+console.log('progress', await p.evaluate(() => JSON.stringify(Object.values(JSON.parse(localStorage.getItem('webtoon-reader:v1')).progress)[0])));
+await p.goBack(); await p.goBack(); await p.waitForTimeout(500);
+await p.click('.tab[data-id=library]'); await p.waitForTimeout(3000); await shot('8-library');
+await p.click('.tab[data-id=history]'); await p.waitForTimeout(800); await shot('9-history');
+await p.click('.tab[data-id=settings]'); await p.waitForTimeout(500); await shot('10-settings');
+await p.click('.tab[data-id=discover]'); await p.waitForTimeout(500); await shot('11-home-continue');
+await b.close();

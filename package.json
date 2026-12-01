@@ -1,0 +1,23 @@
+{
+  "name": "webtoon-reader",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "cap:sync": "cap sync android",
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview --host",
+    "proxy": "node dev/proxy.mjs",
+    "test:sources": "node dev/test-sources.mjs"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^7.6.11",
+    "linkedom": "^0.18.15",
+    "vite": "^6.4.6"
+  },
+  "dependencies": {
+    "@capacitor/android": "^7.6.11",
+    "@capacitor/core": "^7.6.11"
+  }
+}
