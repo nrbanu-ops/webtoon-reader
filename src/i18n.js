@@ -18,6 +18,7 @@ const D = {
     noPages: 'Bölüm yüklenemedi', imgFail: 'Görsel yüklenemedi — dokun, tekrar dene', author: 'Yazar', status: 'Durum',
     langTr: 'Türkçe', langDe: 'Almanca', langEn: 'İngilizce', noLangSource: 'Seçili dillerde bu kaynağın içeriği yok.',
     nothingNext: 'Son bölüm', about: 'Bu uygulama içerik barındırmaz; içerik sağlayıcıların sitelerinden çekilir. Kullanım sorumluluğu sana aittir.',
+    comments: 'Yorumlar', noComments: 'Bu bölümde henüz yorum yok.', commentsFail: 'Yorumlar yüklenemedi',
     updated: 'güncelleme', allSourcesOff: 'Tüm kaynaklar kapalı. Ayarlardan aç.', newBadge: 'Yeni bölüm',
   },
   en: {
@@ -37,6 +38,7 @@ const D = {
     noPages: 'Chapter failed to load', imgFail: 'Image failed — tap to retry', author: 'Author', status: 'Status',
     langTr: 'Turkish', langDe: 'German', langEn: 'English', noLangSource: 'This source has no content in the selected languages.',
     nothingNext: 'Last chapter', about: 'This app hosts no content; it fetches from providers\' sites. Use is your own responsibility.',
+    comments: 'Comments', noComments: 'No comments on this chapter yet.', commentsFail: 'Comments failed to load',
     updated: 'updated', allSourcesOff: 'All sources are off. Enable some in Settings.', newBadge: 'New chapter',
   },
   de: {
@@ -56,6 +58,7 @@ const D = {
     noPages: 'Kapitel konnte nicht geladen werden', imgFail: 'Bild fehlgeschlagen — tippen', author: 'Autor', status: 'Status',
     langTr: 'Türkisch', langDe: 'Deutsch', langEn: 'Englisch', noLangSource: 'Diese Quelle hat keine Inhalte in den gewählten Sprachen.',
     nothingNext: 'Letztes Kapitel', about: 'Die App hostet keine Inhalte, sie lädt von den Seiten der Anbieter. Nutzung auf eigene Verantwortung.',
+    comments: 'Kommentare', noComments: 'Noch keine Kommentare.', commentsFail: 'Kommentare konnten nicht geladen werden',
     updated: 'aktualisiert', allSourcesOff: 'Alle Quellen aus. In Einstellungen aktivieren.', newBadge: 'Neues Kapitel',
   },
 };

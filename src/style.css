@@ -100,3 +100,14 @@ h2, h3, h4 { margin:12px 0 6px; }
 .reader .errbox, .reader .spin { color:#ddd; }
 .rtop .btn, .rbottom .btn, .rtop .iconbtn { background:rgba(255,255,255,.16); color:#fff; }
 .rtop .iconbtn { width:40px; height:40px; }
+
+.comments { max-width:800px; margin:0 auto; padding:0 14px 120px; color:#e8eaed; background:#111318; }
+.cm-toggle { width:100%; background:#1c1f27; color:#fff; border:0; border-radius:10px; padding:12px; font-weight:600; margin-top:8px; }
+.cm-body { padding-top:6px; } .cm-body[hidden] { display:none; }
+.cm { display:flex; gap:10px; padding:10px 0; border-bottom:1px solid #2c303a; }
+.cm.cm-d1 { margin-left:22px; } .cm.cm-d2, .cm.cm-d3 { margin-left:40px; }
+.cm-av { width:34px; height:34px; border-radius:50%; background:#2c303a; object-fit:cover; flex:none; }
+.cm-main { min-width:0; flex:1; } .cm-head { display:flex; gap:8px; align-items:baseline; flex-wrap:wrap; } .cm-head small { color:#9aa0aa; }
+.cm p { margin:4px 0 0; white-space:pre-wrap; overflow-wrap:anywhere; }
+.cm-msg { color:#9aa0aa; text-align:center; padding:10px; }
+.comments .btn { background:#252932; color:#fff; margin:8px auto; display:flex; }

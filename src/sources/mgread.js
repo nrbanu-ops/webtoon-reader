@@ -3,6 +3,7 @@ import { http, abs } from '../http.js';
 import { text, attr, imgSrc, mapSelected, normGenres, lastNum, pool } from './_util.js';
 
 const BASE = 'https://mgread.io';
+const postIds = new Map();
 const REF = { Referer: BASE + '/' };
 const GENRES = {
   action: 'action', adventure: 'adventure', comedy: 'comedy', drama: 'drama', fantasy: 'fantasy',
@@ -119,8 +120,40 @@ export default {
     };
   },
 
+  // Okur yorumları: sitenin REST ucu (yalnızca okuma). cursor = offset (0'dan başlar).
+  async comments(chapterId, seriesId, cursor = 0) {
+    let pid = postIds.get(`${seriesId}/${chapterId}`);
+    if (!pid) {
+      const doc = await http.html(`${BASE}/manga/${seriesId}/${chapterId}/`);
+      pid = ((doc.body?.className || '').match(/postid-(\d+)/) || [])[1];
+      if (pid) postIds.set(`${seriesId}/${chapterId}`, pid);
+    }
+    if (!pid) return { items: [], next: 0, hasMore: false };
+    const j = await http.json(`${BASE}/wp-json/initmanga/v1/comments?post_id=${pid}&offset=${cursor}`);
+    const doc = new DOMParser().parseFromString(`<ul>${j.html || ''}</ul>`, 'text/html');
+    const items = [];
+    for (const li of doc.querySelectorAll('li.comment')) {
+      const a = li.querySelector('.uk-comment-title');
+      if (!a) continue;
+      const nameEl = a.querySelector('a') || a;
+      const clone = nameEl.cloneNode(true);
+      for (const x of clone.querySelectorAll('.im-presence, .iue-badge-level, [class*=badge]')) x.remove();
+      const body = li.querySelector('.init-comment-content');
+      items.push({
+        id: (li.getAttribute('id') || '').replace('comment-', ''),
+        author: text(clone), date: text(li.querySelector('.uk-comment-meta')),
+        avatar: attr(li.querySelector('img.avatar'), 'src'),
+        text: body ? [...body.querySelectorAll('p')].map(text).filter(Boolean).join('\n') || text(body) : '',
+        depth: Math.min(3, parseInt((li.className.match(/depth-(\d+)/) || [])[1] || '1', 10) - 1),
+      });
+    }
+    return { items, next: j.offset ?? cursor + items.length, hasMore: !!j.has_more, total: j.total };
+  },
+
   async pages(chapterId, seriesId) {
     const doc = await http.html(`${BASE}/manga/${seriesId}/${chapterId}/`);
+    const pid = ((doc.body?.className || '').match(/postid-(\d+)/) || [])[1];
+    if (pid) postIds.set(`${seriesId}/${chapterId}`, pid);
     const out = [];
     for (const img of doc.querySelectorAll('#chapter-content img')) {
       const u = attr(img, 'data-original-src', 'data-src') || attr(img, 'src');

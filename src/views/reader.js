@@ -6,6 +6,34 @@ import { activeLangs } from '../api.js';
 import { loadImage } from '../imgloader.js';
 import { spinner, errorBox } from './common.js';
 
+function commentsSection(src, chId, seriesId) {
+  const list = h('div', { class: 'cm-list' });
+  const more = h('button', { class: 'btn', hidden: true }, t('loadMore'));
+  const msg = h('div', { class: 'cm-msg' });
+  const box = h('div', { class: 'cm-body', hidden: true }, list, msg, more);
+  let cursor = 0, started = false, busy = false;
+  const load = async () => {
+    if (busy) return; busy = true; more.hidden = true;
+    msg.textContent = t('loading');
+    try {
+      const r = await src.comments(chId, seriesId, cursor);
+      for (const c of r.items) list.append(h('div', { class: 'cm cm-d' + c.depth },
+        c.avatar ? h('img', { class: 'cm-av', src: c.avatar, alt: '', referrerpolicy: 'no-referrer', loading: 'lazy' }) : h('span', { class: 'cm-av' }),
+        h('div', { class: 'cm-main' }, h('div', { class: 'cm-head' }, h('b', null, c.author), h('small', null, c.date)), h('p', null, c.text))));
+      cursor = r.next; msg.textContent = list.children.length ? '' : t('noComments');
+      more.hidden = !r.hasMore;
+    } catch (e) { msg.textContent = `${t('commentsFail')}: ${e.message}`; more.hidden = false; more.textContent = t('retry'); }
+    busy = false;
+  };
+  more.addEventListener('click', load);
+  const head = h('button', { class: 'cm-toggle', onclick: () => {
+    box.hidden = !box.hidden;
+    head.classList.toggle('open', !box.hidden);
+    if (!box.hidden && !started) { started = true; load(); }
+  } }, t('comments'), ' ▾');
+  return h('section', { class: 'comments' }, head, box);
+}
+
 export function readerView(root, sourceId, seriesId, chId) {
   const src = sourceById(sourceId);
   const key = keyOf(sourceId, seriesId);
@@ -70,6 +98,7 @@ export function readerView(root, sourceId, seriesId, chId) {
       next ? h('button', { class: 'btn primary', onclick: () => nav(next) }, t('next') + ' ›') : h('p', { class: 'muted' }, t('nothingNext')),
       h('button', { class: 'btn', onclick: () => history.back() }, t('back')));
     strip.append(endCard);
+    if (typeof src.comments === 'function') endCard.after(commentsSection(src, cur.id, seriesId));
 
     const load = (box, priority) => {
       if (box.__state) return Promise.resolve();
