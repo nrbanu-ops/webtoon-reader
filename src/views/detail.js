@@ -2,7 +2,7 @@ import { h, clear, icon } from '../dom.js';
 import { t, langName } from '../i18n.js';
 import { state, keyOf, inLibrary, toggleLibrary, remember, saveProgress } from '../store.js';
 import { sourceById } from '../sources/index.js';
-import { activeLangs } from '../api.js';
+import { activeLangs, getDetails } from '../api.js';
 import { coverImg, spinner, errorBox, chip } from './common.js';
 import { GENRE_LABELS } from '../genres.js';
 
@@ -20,10 +20,10 @@ export function detailView(root, sourceId, id) {
   try { cached = JSON.parse(sessionStorage.getItem('wr:item')); } catch { /* */ }
   if (cached && (cached.id !== id || cached.source !== sourceId)) cached = null;
 
-  const load = async () => {
+  const load = async (fresh = false) => {
     clear(body).append(spinner());
     try {
-      const d = await src.details(id, { langs: activeLangs() });
+      const d = await getDetails(src, id, { fresh });
       const item = { source: sourceId, id, title: d.title || cached?.title || id, cover: d.cover || cached?.cover, langs: d.langs || cached?.langs || src.langs, sourceName: src.name };
       remember(item);
       if (state.library[key]) {
@@ -33,7 +33,7 @@ export function detailView(root, sourceId, id) {
       }
       render(d, item);
     } catch (e) {
-      clear(body).append(errorBox(`${src.name}: ${e.message}`, load));
+      clear(body).append(errorBox(`${src.name}: ${e.message}`, () => load(true)));
     }
   };
 

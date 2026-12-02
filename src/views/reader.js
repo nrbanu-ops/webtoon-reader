@@ -2,7 +2,7 @@ import { h, clear, icon } from '../dom.js';
 import { t } from '../i18n.js';
 import { state, keyOf, saveProgress, markRead, pushHistory, metaOf, remember } from '../store.js';
 import { sourceById } from '../sources/index.js';
-import { activeLangs } from '../api.js';
+import { activeLangs, getDetails } from '../api.js';
 import { loadImage } from '../imgloader.js';
 import { spinner, errorBox } from './common.js';
 
@@ -42,7 +42,17 @@ export function readerView(root, sourceId, seriesId, chId) {
   const wrap = h('div', { class: 'reader' });
   const top = h('div', { class: 'rtop' });
   const bottom = h('div', { class: 'rbottom' });
-  wrap.append(top, strip, bottom);
+  const jump = (end) => {
+    if (!end) { wrap.scrollTo({ top: 0 }); return; }
+    // Tembel yüklenen resimler yüksekliği değiştirir: birkaç kez sona git
+    let n = 0;
+    const go = () => { wrap.scrollTop = wrap.scrollHeight; if (++n < 4) setTimeout(go, 350); };
+    go();
+  };
+  const fab = h('div', { class: 'fab' },
+    h('button', { 'aria-label': 'En üste', onclick: () => jump(false) }, '⤒'),
+    h('button', { 'aria-label': 'En alta', onclick: () => jump(true) }, '⤓'));
+  wrap.append(top, strip, bottom, fab);
   root.append(wrap);
   let disposed = false, chapters = [], cur = null, pages = [], imgs = [], restoreDone = false, readMarked = false;
 
@@ -54,7 +64,7 @@ export function readerView(root, sourceId, seriesId, chId) {
   async function init() {
     strip.replaceChildren(spinner());
     try {
-      const d = await src.details(seriesId, { langs: activeLangs() });
+      const d = await getDetails(src, seriesId);
       chapters = d.chapters;
       remember({ source: sourceId, id: seriesId, title: d.title, cover: d.cover, langs: d.langs });
       cur = chapters.find((c) => c.id === chId) || { id: chId, title: chId };
@@ -71,7 +81,9 @@ export function readerView(root, sourceId, seriesId, chId) {
     const meta = metaOf(key);
     clear(top).append(
       h('button', { class: 'iconbtn', onclick: () => history.back() }, icon('back')),
-      h('div', { class: 'rtitle' }, h('b', null, meta?.title || d.title), h('small', null, cur.title || '')));
+      h('div', { class: 'rtitle' }, h('b', null, meta?.title || d.title), h('small', null, cur.title || '')),
+      h('button', { class: 'iconbtn', 'aria-label': t('prev'), disabled: !prev, onclick: () => nav(prev) }, '‹'),
+      h('button', { class: 'iconbtn', 'aria-label': t('next'), disabled: !next, onclick: () => nav(next) }, '›'));
     clear(bottom).append(
       h('button', { class: 'btn', disabled: !prev, onclick: () => nav(prev) }, '‹ ', t('prev')),
       h('span', { class: 'pgind' }, ''),
@@ -81,10 +93,12 @@ export function readerView(root, sourceId, seriesId, chId) {
       pages = await src.pages(cur.id, seriesId);
     } catch (e) { strip.replaceChildren(errorBox(`${t('noPages')}: ${e.message}`, () => loadChapter(d))); return; }
     if (disposed) return;
-    pushHistory(key, cur.id, cur.title);
-    saveProgress(key, { chId: cur.id, chTitle: cur.title });
     const saved = state.progress[key];
-    const resume = saved && saved.chId === cur.id && saved.idx != null ? saved : null;
+    // Yalnızca aynı bölümde kaydedilmiş, bitmemiş bir konum varsa oradan devam et; aksi halde en üstten başla.
+    const finished = saved && saved.idx >= pages.length - 1 && (saved.off || 0) > 0.8;
+    const resume = saved && saved.chId === cur.id && saved.idx != null && !finished ? saved : null;
+    pushHistory(key, cur.id, cur.title);
+    saveProgress(key, { chId: cur.id, chTitle: cur.title, ...(resume ? {} : { idx: 0, off: 0 }) });
 
     strip.replaceChildren();
     imgs = pages.map((url, i) => {

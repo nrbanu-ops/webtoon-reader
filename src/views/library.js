@@ -1,8 +1,8 @@
 import { h, clear, icon, timeAgo } from '../dom.js';
 import { t } from '../i18n.js';
-import { state, keyOf, splitKey, metaOf, clearHistory } from '../store.js';
+import { state, keyOf, splitKey, metaOf, clearHistory, setting } from '../store.js';
 import { sourceById } from '../sources/index.js';
-import { activeLangs } from '../api.js';
+import { activeLangs, getDetails } from '../api.js';
 import { seriesCard, empty, coverImg } from './common.js';
 import { pool } from '../sources/_util.js';
 
@@ -16,7 +16,7 @@ export async function checkUpdates(force, onProgress) {
       const src = sourceById(e.source);
       if (!src) return;
       try {
-        const d = await src.details(e.id, { langs: activeLangs() });
+        const d = await getDetails(src, e.id, { fresh: true });
         e.latestCount = d.chapters.length; e.latestTitle = d.chapters[0]?.title || '';
         if (!e.seenCount) e.seenCount = e.latestCount;
         e.lastCheck = Date.now();
@@ -30,9 +30,18 @@ export async function checkUpdates(force, onProgress) {
 export function libraryView(root) {
   const grid = h('div', { class: 'grid' });
   const status = h('div', { class: 'status' });
+  const sortRow = h('div', { class: 'chiprow' });
   const render = () => {
     clear(grid);
-    const entries = Object.entries(state.library).sort((a, b) => (state.progress[b[0]]?.ts || b[1].addedAt) - (state.progress[a[0]]?.ts || a[1].addedAt));
+    const mode = state.settings.libSort || 'recent';
+    const newOf = (e) => Math.max(0, (e.latestCount || 0) - (e.seenCount || 0));
+    const recent = (k, e) => state.progress[k]?.ts || e.addedAt;
+    const entries = Object.entries(state.library).sort((a, b) =>
+      mode === 'name' ? a[1].title.localeCompare(b[1].title)
+        : mode === 'new' ? (newOf(b[1]) - newOf(a[1])) || (recent(b[0], b[1]) - recent(a[0], a[1]))
+          : recent(b[0], b[1]) - recent(a[0], a[1]));
+    clear(sortRow).append(...[['recent', 'sortRecent'], ['new', 'sortNew'], ['name', 'sortName']].map(([m, k]) =>
+      h('button', { class: 'chip' + (mode === m ? ' on' : ''), onclick: () => { setting('libSort', m); render(); } }, t(k))));
     if (!entries.length) { grid.append(empty(t('emptyLib'))); return; }
     for (const [k, e] of entries) {
       const nNew = Math.max(0, (e.latestCount || 0) - (e.seenCount || 0));
@@ -52,7 +61,7 @@ export function libraryView(root) {
     status.textContent = '';
     render();
   };
-  root.append(h('div', { class: 'appbar' }, h('h2', null, t('library')), h('button', { class: 'iconbtn', onclick: () => refresh(true), 'aria-label': t('refresh') }, icon('refresh'))), status, grid);
+  root.append(h('div', { class: 'appbar' }, h('h2', null, t('library')), h('button', { class: 'iconbtn', onclick: () => refresh(true), 'aria-label': t('refresh') }, icon('refresh'))), status, sortRow, grid);
   render();
   refresh(false);
 }

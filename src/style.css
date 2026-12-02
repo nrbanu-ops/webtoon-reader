@@ -112,3 +112,26 @@ h2, h3, h4 { margin:12px 0 6px; }
 .cm-msg { color:#9aa0aa; text-align:center; padding:10px; }
 .comments .btn { background:#252932; color:#fff; margin:8px auto; display:flex; }
 [hidden] { display:none !important; }
+
+.btn, .chip, .iconbtn, .seg button, .sel, .search { min-height:44px; }
+.chip { display:inline-flex; align-items:center; }
+.iconbtn { min-width:44px; font-size:22px; color:inherit; }
+.iconbtn[disabled] { opacity:.35; }
+.chiprow { display:flex; gap:8px; overflow-x:auto; padding:2px 0 8px; scrollbar-width:none; -webkit-overflow-scrolling:touch; }
+.chiprow::-webkit-scrollbar { display:none; }
+.chiprow .chip { flex:none; white-space:nowrap; margin:0; }
+.chip.lang { font-weight:600; }
+.chip.on { box-shadow:0 0 0 2px var(--acc2) inset; }
+.fab { position:fixed; right:10px; bottom:calc(80px + var(--safe-b)); z-index:4; display:flex; flex-direction:column; gap:10px; transition:opacity .2s; }
+.fab button { width:48px; height:48px; border-radius:50%; border:0; background:rgba(17,19,24,.85); color:#fff; font-size:22px; box-shadow:0 2px 8px rgba(0,0,0,.5); }
+.reader.hide-bars .fab { opacity:0; pointer-events:none; }
+.morewrap { text-align:center; padding:8px; }
+.warn { display:flex; justify-content:space-between; gap:8px; align-items:center; }
+.link { min-height:44px; padding:0 8px; }
+.tab { min-height:52px; justify-content:center; }
+.libsort { display:flex; gap:8px; margin:4px 0 10px; overflow-x:auto; }
+
+.chip.lang { flex:1; justify-content:center; font-size:16px; }
+.langrow { overflow:visible; }
+.endcard .btn { background:#252932; color:#fff; }
+.endcard .btn.primary { background:var(--acc); }

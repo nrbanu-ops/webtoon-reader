@@ -24,30 +24,46 @@ export function createFeed({ mode, q = '', sel = state.settings.sourceSel }) {
   return {
     get done() { return srcs.every((x) => x.done); },
     get empty() { return srcs.length === 0; },
-    async next() {
+    // Her kaynak yanıtlayınca onPart({items, errors}) çağrılır (yavaş kaynak diğerlerini bekletmez).
+    async next(onPart) {
       if (busy) return null;
       busy = true;
       try {
         const opts = { langs: activeLangs(), genres: state.settings.genres };
-        const errors = [];
-        const results = await Promise.all(srcs.map(async (x) => {
-          if (x.done) return [];
+        let total = 0;
+        await Promise.all(srcs.map(async (x) => {
+          if (x.done) return;
           x.page += 1;
+          let part;
           try {
-            const r = q ? await x.s.search(q, x.page, opts) : await x.s[mode](x.page, opts);
+            const call = q ? x.s.search(q, x.page, opts) : x.s[mode](x.page, opts);
+            const r = await Promise.race([call, new Promise((_, rej) => setTimeout(() => rej(new Error('Zaman aşımı')), 20000))]);
             if (!r.hasMore) x.done = true;
-            return r.items.filter((it) => !x.seen.has(it.id) && x.seen.add(it.id)).filter((it) => itemOk(it, x.s))
+            const items = r.items.filter((it) => !x.seen.has(it.id) && x.seen.add(it.id)).filter((it) => itemOk(it, x.s))
               .map((it) => ({ ...it, source: x.s.id, sourceName: x.s.name }));
+            total += items.length;
+            part = { items, errors: [] };
           } catch (e) {
             x.done = true;
-            errors.push({ source: x.s.name, message: e.message });
-            return [];
+            part = { items: [], errors: [{ source: x.s.name, message: e.message }] };
           }
+          onPart(part);
         }));
-        const items = [];
-        for (let i = 0; i < Math.max(0, ...results.map((r) => r.length)); i++) for (const r of results) if (r[i]) items.push(r[i]);
-        return { items, errors };
+        return { total };
       } finally { busy = false; }
     },
   };
+}
+
+// Seri ayrıntısı + bölüm listesi önbelleği (10 dk, aynı anda tek istek). Okuyucu/geri dönüşler anında açılır.
+const dcache = new Map();
+export function getDetails(src, id, { fresh = false } = {}) {
+  const k = `${src.id}::${id}::${activeLangs().join(',')}`;
+  const hit = dcache.get(k);
+  if (!fresh && hit && (hit.pending || Date.now() - hit.ts < 10 * 60 * 1000)) return hit.p;
+  const entry = { ts: Date.now(), pending: true };
+  entry.p = src.details(id, { langs: activeLangs() }).then((d) => { entry.pending = false; entry.ts = Date.now(); return d; },
+    (e) => { dcache.delete(k); throw e; });
+  dcache.set(k, entry);
+  return entry.p;
 }
