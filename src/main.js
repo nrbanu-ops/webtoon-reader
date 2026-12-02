@@ -7,6 +7,7 @@ import { libraryView, historyView } from './views/library.js';
 import { settingsView, applyTheme } from './views/settings.js';
 import { detailView } from './views/detail.js';
 import { readerView } from './views/reader.js';
+import { checkForUpdate, dueForAutoCheck, openDownload, isNative } from './update.js';
 
 applyTheme();
 matchMedia('(prefers-color-scheme: light)').addEventListener?.('change', applyTheme);
@@ -16,7 +17,17 @@ const tabs = [['discover', 'compass', discoverView], ['library', 'book', library
 const pane = h('main', { class: 'pane' });
 const nav = h('nav', { class: 'tabbar' });
 const overlay = h('div', { class: 'overlay', hidden: true });
+const updateSlot = h('div', { class: 'update-slot' });
+app.prepend(updateSlot);
 app.append(pane, nav, overlay);
+window.__showUpdate = (r) => {
+  clear(updateSlot);
+  if (r?.status !== 'available') return;
+  updateSlot.append(h('div', { class: 'updatebar' }, h('span', null, `Güncelleme var (sürüm ${r.build})`),
+    h('button', { class: 'btn', onclick: () => openDownload(r.url) }, 'İndir ve kur'),
+    h('button', { class: 'btn', 'aria-label': 'Kapat', onclick: () => clear(updateSlot) }, '✕')));
+};
+if (isNative() && dueForAutoCheck()) setTimeout(() => checkForUpdate().then(window.__showUpdate), 3000);
 
 let discoverRoot = null, discoverDispose = null, currentTab = null, disposeOverlay = null;
 

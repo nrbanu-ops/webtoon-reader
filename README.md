@@ -19,6 +19,7 @@ Her `main` push'unda GitHub Actions APK'yı derler ve `latest` release'ine yükl
 - **Kütüphane**: ekle/çıkar, "yeni bölüm" rozeti (açılışta ve yenilemede kontrol), son okunan bölüm, tek dokunuşla devam.
 - **Okuyucu**: dikey webtoon kaydırma (boşluksuz, tembel yükleme), önceki/sonraki bölüm, bölüm + kaydırma konumu otomatik kaydı, okunan bölümler işaretli.
 - **Okur yorumları** (salt okunur): bölüm sonunda katlanabilir "Yorumlar" bölümü. Şimdilik yalnızca MGRead destekliyor (site REST ucu); yorum ucu olmayan kaynaklarda bölüm gizlenir. Kaynak dosyasına `comments(chapterId, seriesId, cursor)` eklemek yeterli.
+- **Okundu işaretleri** (bölüme ⋮ / uzun basma; öncesini/tümünü okundu-okunmadı), **Sonra oku** listesi (takipten bağımsız), geçmişten tek kayıt silme, **JSON yedek** (dışa/içe aktar), **uygulama içi güncelleme denetimi** (Release `latest`; depo public olunca çalışır).
 - Geçmiş, karanlık/aydınlık tema, arayüz TR/DE/EN, veriler `localStorage`'da.
 
 ## Nasıl çalışır (proxy mantığı)

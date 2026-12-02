@@ -1,6 +1,6 @@
 import { h, clear, icon } from '../dom.js';
 import { t } from '../i18n.js';
-import { state, keyOf, saveProgress, markRead, pushHistory, metaOf, remember } from '../store.js';
+import { state, keyOf, saveProgress, markRead, pushHistory, metaOf, remember, recalcUnread } from '../store.js';
 import { sourceById } from '../sources/index.js';
 import { activeLangs, getDetails } from '../api.js';
 import { loadImage } from '../imgloader.js';
@@ -153,7 +153,7 @@ export function readerView(root, sourceId, seriesId, chId) {
         saveProgress(key, { chId: cur.id, chTitle: cur.title, idx: i, off });
         ind.textContent = `${i + 1}/${imgs.length}`;
         const frac = (wrap.scrollTop + wrap.clientHeight) / wrap.scrollHeight;
-        if (!readMarked && (frac > 0.9 || i >= imgs.length - 1)) { readMarked = true; markRead(key, cur.id); }
+        if (!readMarked && (frac > 0.9 || i >= imgs.length - 1)) { readMarked = true; markRead(key, cur.id); recalcUnread(key, chapters); }
       }, 400);
     };
     wrap.addEventListener('scroll', onScroll, { passive: true });

@@ -135,3 +135,34 @@ h2, h3, h4 { margin:12px 0 6px; }
 .langrow { overflow:visible; }
 .endcard .btn { background:#252932; color:#fff; }
 .endcard .btn.primary { background:var(--acc); }
+
+.card { position:relative; }
+.cmore { position:absolute; right:-6px; bottom:-4px; width:44px; height:44px; background:none; border:0; color:var(--muted); font-size:22px; line-height:1; }
+.ctitle { padding-right:26px; }
+.badge.later { right:4px; top:28px; background:rgba(0,0,0,.65); }
+.menu { padding:6px 0 calc(10px + var(--safe-b)); }
+.menu-title { padding:12px 18px; color:var(--muted); font-size:13px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.menu-item { display:block; width:100%; text-align:left; background:none; border:0; padding:14px 18px; font-size:16px; min-height:48px; }
+.menu-item.danger { color:var(--danger); }
+.menu-item:active { background:var(--bg3); }
+/* Çipler: görsel yükseklik ~30px, dokunma alanı 44px */
+.chiprow .chip { position:relative; background:transparent !important; box-shadow:none !important; border:0; padding:0 15px; height:44px; min-height:44px; z-index:0; font-size:14px; }
+.chiprow .chip::before { content:''; position:absolute; left:0; right:0; top:7px; bottom:7px; border-radius:15px; background:var(--bg3); z-index:-1; }
+.chiprow .chip.on { color:#fff; }
+.chiprow .chip.on::before { background:var(--acc); box-shadow:0 0 0 2px var(--acc2) inset; }
+.chiprow { gap:2px; padding:0; }
+.chip.lang { font-size:15px; }
+.tabs2 { display:flex; background:var(--bg3); border-radius:12px; padding:3px; margin:4px 0 8px; }
+.tabs2 button { flex:1; min-height:44px; background:none; border:0; border-radius:10px; color:var(--muted); font-weight:600; }
+.tabs2 button.on { background:var(--acc); color:#fff; }
+.ch { align-items:center; min-height:48px; }
+.ch.read { opacity:.45; }
+.ch-more { width:44px; height:44px; flex:none; background:none; border:0; color:var(--muted); font-size:20px; margin:-6px -6px -6px 0; }
+.ch-r { display:flex; align-items:center; gap:2px; }
+.updatebar { display:flex; align-items:center; gap:10px; background:var(--acc); color:#fff; padding:8px 12px calc(8px) 12px; padding-top:calc(8px + var(--safe-t)); }
+.updatebar span { flex:1; } .updatebar .btn { background:rgba(255,255,255,.22); color:#fff; }
+.hmore { width:44px; height:44px; background:none; border:0; color:var(--muted); font-size:22px; flex:none; }
+.hist .hrow { padding-right:0; }
+.hist .hlink { display:flex; gap:12px; align-items:center; flex:1; min-width:0; }
+.setrow { display:flex; gap:8px; flex-wrap:wrap; margin:6px 0 10px; align-items:center; }
+.setrow textarea { width:100%; min-height:90px; background:var(--bg3); color:var(--fg); border:0; border-radius:10px; padding:10px; }

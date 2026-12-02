@@ -31,6 +31,9 @@ jobs:
         run: npm ci
 
       - name: Web uygulamasını derle
+        env:
+          VITE_BUILD_NUM: ${{ github.run_number }}
+          VITE_BUILD_SHA: ${{ github.sha }}
         run: npm run build
 
       - name: Kaynak ayrıştırıcı testleri (canlı siteler, bilgi amaçlı)
@@ -66,7 +69,9 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          NOTES="Otomatik derleme #${{ github.run_number }} — commit ${GITHUB_SHA::7}. APK'yı indirip kur (bilinmeyen kaynaklara izin ver)."
+          NOTES="Otomatik derleme #${{ github.run_number }} — commit ${GITHUB_SHA::7}. APK'yı indirip kur (bilinmeyen kaynaklara izin ver).
+
+build-info: {\"build\":${{ github.run_number }},\"sha\":\"${GITHUB_SHA}\"}"
           if gh release view latest >/dev/null 2>&1; then
             gh release upload latest out/webtoon-okuyucu.apk --clobber
             gh release edit latest --notes "$NOTES" --target "$GITHUB_SHA"
