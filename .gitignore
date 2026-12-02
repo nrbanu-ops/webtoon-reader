@@ -1,5 +1,9 @@
-node_modules/
 dist/
 .DS_Store
+.env*
+*.jks
+*.keystore
 *.log
+node_modules/
+*.p12
 .secrets/
