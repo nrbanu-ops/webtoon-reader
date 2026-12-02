@@ -69,9 +69,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          NOTES="Otomatik derleme #${{ github.run_number }} — commit ${GITHUB_SHA::7}. APK'yı indirip kur (bilinmeyen kaynaklara izin ver).
-
-build-info: {\"build\":${{ github.run_number }},\"sha\":\"${GITHUB_SHA}\"}"
+          NOTES=$(printf 'Otomatik derleme #%s — commit %s. APK indirip kur (bilinmeyen kaynaklara izin ver).\n\nbuild-info: {"build":%s,"sha":"%s"}' "${{ github.run_number }}" "${GITHUB_SHA::7}" "${{ github.run_number }}" "$GITHUB_SHA")
           if gh release view latest >/dev/null 2>&1; then
             gh release upload latest out/webtoon-okuyucu.apk --clobber
             gh release edit latest --notes "$NOTES" --target "$GITHUB_SHA"
